@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d6002e">
+  <title>Бюджет Япония</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%226%22%20fill%3D%22%23bc002d%22/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Бюджет Япония 🗾</h1>
+    <button id="header-add" class="header-add" type="button">+ Расход</button>
+  </header>
+
+  <main class="app-main">
+    <!-- ============ ДАШБОРД ============ -->
+    <section id="view-dashboard" class="view view-active">
+      <div class="hero" id="hero">
+        <div class="hero-label" id="hero-label">Остаток на сегодня</div>
+        <div class="hero-amount" id="hero-amount">—</div>
+        <div class="hero-amount-alt" id="hero-amount-alt">—</div>
+        <div class="hero-subtitle" id="hero-subtitle">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-row">
+          <span class="card-label">Общий бюджет</span>
+          <span class="card-value" id="total-budget">—</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Дневной на еду 🍜</span>
+          <span class="card-value" id="total-daily">—</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Остаток на поездку</span>
+          <span class="card-value" id="total-remaining">—</span>
+        </div>
+        <div class="card-row">
+          <span class="card-label">Потрачено всего</span>
+          <span class="card-value" id="total-spent">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">По категориям</h2>
+        <div id="category-bars"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Последние расходы</h2>
+        <div id="recent-list" class="recent-list">
+          <div class="empty-state">Пока ничего не добавлено</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ РАСХОДЫ ============ -->
+    <section id="view-expenses" class="view">
+      <div id="expense-list" class="expense-list">
+        <div class="empty-state">Пока ничего не добавлено</div>
+      </div>
+    </section>
+
+    <!-- ============ ПО ДНЯМ ============ -->
+    <section id="view-days" class="view">
+      <div id="days-list"></div>
+    </section>
+
+    <!-- ============ НАСТРОЙКИ ============ -->
+    <section id="view-settings" class="view">
+      <form id="settings-form" class="card">
+        <h2 class="card-title">Поездка</h2>
+        <label class="field">
+          <span>Дата старта поездки</span>
+          <input type="date" id="set-start" required>
+        </label>
+        <label class="field">
+          <span>Длительность (дней)</span>
+          <input type="number" id="set-days" min="1" max="365" required>
+        </label>
+        <label class="field">
+          <span>Курс JPY → KZT (за 1 ¥)</span>
+          <input type="number" id="set-rate" min="0" step="0.01" required>
+        </label>
+
+        <h2 class="card-title">Бюджеты по категориям (на всю поездку, ₸)</h2>
+        <div class="sum-display">Итого: <strong id="set-sum">—</strong></div>
+        <label class="field">
+          <span>🍜 Еда</span>
+          <input type="number" id="set-food" min="0" step="100" required>
+        </label>
+        <label class="field">
+          <span>🛍 Шоппинг</span>
+          <input type="number" id="set-shopping" min="0" step="100" required>
+        </label>
+        <label class="field">
+          <span>⛩ Достопримечательности</span>
+          <input type="number" id="set-attractions" min="0" step="100" required>
+        </label>
+        <label class="field">
+          <span>🚆 Транспорт</span>
+          <input type="number" id="set-transport" min="0" step="100" required>
+        </label>
+
+        <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+      </form>
+
+      <div class="card danger">
+        <h2 class="card-title">Опасная зона</h2>
+        <p class="muted">Удалит все расходы и сбросит настройки на дефолтные.</p>
+        <button type="button" id="btn-reset" class="btn btn-danger">Сбросить все данные</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FAB ============ -->
+  <button id="fab" class="fab" aria-label="Добавить расход">+</button>
+
+  <!-- ============ ТАБ-БАР ============ -->
+  <nav class="tabbar">
+    <button class="tab tab-active" data-view="dashboard">
+      <span class="tab-icon">📊</span><span class="tab-label">Дашборд</span>
+    </button>
+    <button class="tab" data-view="days">
+      <span class="tab-icon">📅</span><span class="tab-label">По дням</span>
+    </button>
+    <button class="tab" data-view="expenses">
+      <span class="tab-icon">📋</span><span class="tab-label">Расходы</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <span class="tab-icon">⚙️</span><span class="tab-label">Настройки</span>
+    </button>
+  </nav>
+
+  <!-- ============ МОДАЛКА ДОБАВЛЕНИЯ ============ -->
+  <div id="modal" class="modal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Новый расход</h2>
+        <button class="icon-btn" data-close aria-label="Закрыть">×</button>
+      </div>
+      <form id="add-form" class="modal-body">
+        <label class="field">
+          <span>Название</span>
+          <input type="text" id="add-name" required maxlength="100" placeholder="Напр. Рамэн в Сибуя">
+        </label>
+
+        <label class="field">
+          <span>Сумма</span>
+          <input type="number" id="add-amount" required min="0" step="0.01" inputmode="decimal" placeholder="0">
+        </label>
+
+        <div class="field">
+          <span>Валюта</span>
+          <div class="toggle">
+            <label class="toggle-option">
+              <input type="radio" name="currency" value="KZT" checked>
+              <span>₸ KZT</span>
+            </label>
+            <label class="toggle-option">
+              <input type="radio" name="currency" value="JPY">
+              <span>¥ JPY</span>
+            </label>
+          </div>
+          <div class="hint" id="convert-hint"></div>
+        </div>
+
+        <div class="field">
+          <span>Категория</span>
+          <div class="cat-grid" id="cat-grid"></div>
+        </div>
+
+        <label class="field">
+          <span>Дата</span>
+          <input type="date" id="add-date" required>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+          <button type="submit" class="btn btn-primary" id="add-submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ МОДАЛКА ПОДТВЕРЖДЕНИЯ ============ -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-backdrop" data-confirm-close></div>
+    <div class="confirm-sheet">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <h2 class="confirm-title" id="confirm-title">Подтверждение</h2>
+      <p class="confirm-text" id="confirm-text">—</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Отмена</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
